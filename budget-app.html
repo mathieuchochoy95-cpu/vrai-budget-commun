@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1d51">
+<title>Budget Mathieu & Romane</title>
+<style>
+  :root{
+    --navy:#0b2a6b; --navy2:#143a8f; --red:#e3132b; --navy-soft:#eaf0ff;
+    --rose:#e84a8a; --rose2:#f56fa6; --rose-deep:#8f2a59; --rose-soft:#fdeef5;
+    --green:#10a45b; --green2:#0c8f4f; --green-soft:#e7f6ee;
+    --com:#222838; --com2:#39415a; --com-soft:#eef0f5;
+    --bg:#eef1f7; --card:#ffffff; --line:#e6e9f0; --txt:#1a1d27; --muted:#7a8196;
+    --pos:#0a8f4d; --neg:#e0364c;
+    --radius:18px; --shadow:0 6px 22px rgba(20,30,60,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 400px at 50% -120px,#dfe6fb 0%,var(--bg) 60%);
+    color:var(--txt);font-size:15px;line-height:1.4;padding-bottom:70px;}
+  header{position:sticky;top:0;z-index:40;
+    background:linear-gradient(125deg,var(--navy) 0%,var(--navy2) 48%,var(--rose) 135%);
+    color:#fff;padding:14px 16px 14px;box-shadow:0 4px 18px rgba(11,29,81,.28);}
+  header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.2px;}
+  header .brand .pill{font-size:11px;font-weight:700;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:30px;}
+  .selbar{display:flex;align-items:center;gap:8px;margin-top:12px;}
+  .selbar button{border:none;background:rgba(255,255,255,.16);color:#fff;width:40px;height:42px;border-radius:13px;font-size:20px;font-weight:700;cursor:pointer;flex:0 0 auto;}
+  .selbar button:active{background:rgba(255,255,255,.3);}
+  .selbar .grp{flex:1;display:flex;gap:8px;}
+  .selbar select{flex:1;border:none;border-radius:13px;padding:11px 8px;font-size:15px;font-weight:800;background:rgba(255,255,255,.97);color:var(--navy);text-align:center;-webkit-appearance:none;appearance:none;}
+  .selbar select.yr{flex:0 0 96px;}
+  main{max-width:780px;margin:0 auto;padding:16px 12px;}
+  /* dashboard */
+  .dash{border-radius:22px;padding:16px 14px 8px;margin-bottom:18px;color:#fff;
+    background:linear-gradient(160deg,#161b29 0%,#222a40 70%,#2d2140 140%);box-shadow:var(--shadow);}
+  .dash h2{margin:0 0 4px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .dash .sublbl{font-weight:600;opacity:.6;font-size:12.5px;}
+  .grp-title{font-size:11px;font-weight:800;letter-spacing:.7px;margin:14px 2px 8px;opacity:.95;display:flex;align-items:center;gap:7px;}
+  .grp-title.com{color:#c9cede;} .grp-title.rom{color:#ffb3d4;} .grp-title.mat{color:#9fc0ff;} .grp-title.foy{color:#ffd9a0;}
+  .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .kpi{background:rgba(255,255,255,.06);border-radius:14px;padding:11px 12px;border:1px solid rgba(255,255,255,.08);}
+  .kpi .k{font-size:11px;color:#cfd3df;font-weight:700;}
+  .kpi .v{font-size:18px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;}
+  .kpi.rom{border-left:3px solid var(--rose2);} .kpi.mat{border-left:3px solid #4f7bff;} .kpi.com{border-left:3px solid #8b93ab;}
+  .kpi.big{grid-column:span 2;background:rgba(255,255,255,.1);}
+  .v.pos{color:#5fe39a;} .v.neg{color:#ff8198;}
+  .dash .legend{font-size:11px;color:#9aa0b4;padding:10px 2px 4px;line-height:1.45;}
+  /* cards */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;border:1px solid var(--line);}
+  .card-h{display:flex;align-items:center;gap:10px;padding:13px 15px;color:#fff;font-weight:800;font-size:14.5px;}
+  .card-h .ic{font-size:17px;}
+  .card-h .tot{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;background:rgba(255,255,255,.18);padding:4px 11px;border-radius:30px;}
+  .t-rev .card-h{background:linear-gradient(100deg,var(--green),var(--green2));}
+  .t-com .card-h{background:linear-gradient(100deg,var(--com),var(--com2));}
+  .t-rom .card-h{background:linear-gradient(100deg,var(--rose),var(--rose2));}
+  .t-mat .card-h{background:linear-gradient(100deg,var(--navy),var(--navy2));border-bottom:3px solid var(--red);}
+  .rows{padding:5px 9px 10px;}
+  .subhdr{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--muted);padding:10px 6px 4px;display:flex;align-items:center;gap:6px;text-transform:uppercase;}
+  .row{display:flex;align-items:center;gap:9px;padding:7px 6px;border-bottom:1px solid var(--line);}
+  .row:last-child{border-bottom:none;}
+  .row .lbl{flex:1;font-size:14px;display:flex;align-items:center;gap:7px;min-width:0;}
+  .row .lbl .who{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:6px;flex:0 0 auto;}
+  .who.m{background:var(--navy);color:#fff;} .who.r{background:var(--rose-soft);color:var(--rose-deep);} .who.c{background:var(--com);color:#fff;}
+  .row input.lblin{flex:1;border:none;background:transparent;font-size:14px;color:var(--txt);padding:4px 0;border-bottom:1px dashed var(--line);min-width:0;}
+  .row input.lblin::placeholder{color:var(--muted);font-style:italic;}
+  .amt{position:relative;flex:0 0 122px;}
+  .amt input{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 24px 10px 11px;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;background:#fafbff;color:var(--txt);-webkit-appearance:none;}
+  .amt input:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(11,42,107,.1);}
+  .amt input.auto{background:#f3e9f1;color:var(--rose-deep);font-weight:700;border-color:#eccfe0;}
+  .amt .eu{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;}
+  .del{flex:0 0 auto;border:none;background:transparent;color:var(--muted);font-size:19px;width:26px;cursor:pointer;}
+  .addrow{display:block;width:calc(100% - 18px);margin:8px 9px;padding:11px;border:1px dashed var(--line);border-radius:12px;background:#fbfbfe;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;}
+  .note{padding:0 15px 12px;font-size:11.5px;color:var(--muted);}
+  .tools{display:flex;gap:9px;flex-wrap:wrap;margin:6px 2px 24px;}
+  .tools button{flex:1;min-width:140px;border:none;border-radius:13px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;background:var(--card);box-shadow:var(--shadow);color:var(--txt);border:1px solid var(--line);}
+  .tools button.warn{color:var(--neg);}
+  .flash{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:#161b29;color:#fff;padding:10px 18px;border-radius:30px;font-size:12.5px;opacity:0;transition:.25s;z-index:60;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25);}
+  .flash.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  @media(max-width:380px){ .amt{flex:0 0 104px;} .row .lbl{font-size:13px;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">💰 Budget <span style="opacity:.9">Mathieu &amp; Romane</span> <span class="pill" id="brandMonth"></span></div>
+  <div class="selbar">
+    <button id="prev" aria-label="Mois précédent">‹</button>
+    <div class="grp"><select id="month"></select><select id="year" class="yr"></select></div>
+    <button id="next" aria-label="Mois suivant">›</button>
+  </div>
+</header>
+<main>
+  <section class="dash">
+    <h2>📊 Tableau de bord <span class="sublbl" id="dashLabel"></span></h2>
+    <div class="grp-title com">⬛ COMMUN</div>
+    <div class="kgrid">
+      <div class="kpi com"><div class="k">Revenu commun (total foyer)</div><div class="v" id="d_rev_c">—</div></div>
+      <div class="kpi com"><div class="k">Dépense commune</div><div class="v" id="d_dep_c">—</div></div>
+      <div class="kpi com big"><div class="k">Épargne commune (Bourso)</div><div class="v" id="d_ep_c">—</div></div>
+    </div>
+    <div class="grp-title rom">🌸 ROMANE</div>
+    <div class="kgrid">
+      <div class="kpi rom"><div class="k">Revenu Romane</div><div class="v" id="d_rev_r">—</div></div>
+      <div class="kpi rom"><div class="k">Dépense Romane (½ comm.)</div><div class="v" id="d_dep_r">—</div></div>
+      <div class="kpi rom"><div class="k">Épargne Romane</div><div class="v" id="d_ep_r">—</div></div>
+      <div class="kpi rom"><div class="k">Solde Romane</div><div class="v" id="d_sol_r">—</div></div>
+    </div>
+    <div class="grp-title mat">🔵 MATHIEU</div>
+    <div class="kgrid">
+      <div class="kpi mat"><div class="k">Revenu Mathieu</div><div class="v" id="d_rev_m">—</div></div>
+      <div class="kpi mat"><div class="k">Dépense Mathieu (½ comm.)</div><div class="v" id="d_dep_m">—</div></div>
+      <div class="kpi mat"><div class="k">Épargne Mathieu</div><div class="v" id="d_ep_m">—</div></div>
+      <div class="kpi mat"><div class="k">Solde Mathieu</div><div class="v" id="d_sol_m">—</div></div>
+    </div>
+    <div class="grp-title foy">⚖️ FOYER</div>
+    <div class="kgrid">
+      <div class="kpi big"><div class="k">Solde global foyer (compte commun Bourso)</div><div class="v" id="d_glob">—</div></div>
+    </div>
+    <div class="legend">Dépense Mathieu / Romane = ½ des dépenses communes + dépenses individuelles. Solde individuel = (revenus perso + ½ revenus communs) − cette dépense. Solde global foyer = épargne commune − charges communes. Le salaire pompier alimente automatiquement le Livret A de Romane.</div>
+  </section>
+  <div id="cards"></div>
+  <div class="tools">
+    <button id="exportBtn">⬇️ Exporter une sauvegarde</button>
+    <button id="importBtn">⬆️ Importer une sauvegarde</button>
+    <button id="resetMonth" class="warn">↺ Réinitialiser ce mois</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </div>
+</main>
+<div class="flash" id="flash">Sauvegardé ✓</div>
+
+<script>
+const MONTHS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const STORE="budgetMR_app_v2";
+const YMIN=2026, YMAX=2100;
+
+// ---- structure des sections (logique finale de l'Excel) ----
+const SECTIONS=[
+ {id:"revenus",title:"Revenus",icon:"💰",theme:"t-rev",kind:"revenu",
+  groups:[
+   {sub:"⬛ Commun",rows:[
+     {id:"rv_primes",label:"Primes",owner:"c"},
+     {id:"rv_autre1",label:"Autre",owner:"c"},
+     {id:"rv_autre2",label:"Autre",owner:"c"}]},
+   {sub:"🌸 Romane",rows:[
+     {id:"rv_sal_r",label:"Salaire Romane",owner:"r",def:1771},
+     {id:"rv_pa_r",label:"Prime d'activité Romane",owner:"r"},
+     {id:"rv_pompier",label:"Salaire pompier (Romane)",owner:"r"}]},
+   {sub:"🔵 Mathieu",rows:[
+     {id:"rv_sal_m",label:"Salaire Mathieu",owner:"m",def:1700},
+     {id:"rv_pa_m",label:"Prime d'activité Mathieu",owner:"m"}]}
+  ]},
+ {id:"fixe_commun",title:"Dépenses fixes — Communes",icon:"⬛",theme:"t-com",kind:"dep",rows:[
+   {id:"fc1",label:"Loyer",def:650},{id:"fc2",label:"Eau",def:20},{id:"fc3",label:"Électricité",def:96.26},
+   {id:"fc4",label:"Poubelles",def:7.5},{id:"fc5",label:"Box wifi",def:25},{id:"fc6",label:"Assurance appartement",def:11},
+   {id:"fc7",label:"Canal+",def:22.99},{id:"fc8",label:"DAZN",def:14.99},{id:"fc9",label:"Amazon Prime",def:3.49},
+   {id:"fc10",label:"Crunchyroll",def:8.99},{id:"fc11",label:"Disney+",def:1.99}]},
+ {id:"fixe_romane",title:"Dépenses fixes — Romane",icon:"🌸",theme:"t-rom",kind:"dep",rows:[
+   {id:"fr1",label:"Téléphone",def:10},{id:"fr2",label:"Assurance voiture",def:36},{id:"fr3",label:"Assurance santé",def:26.37},
+   {id:"fr4",label:"Responsabilité civile pro",def:4.36},{id:"fr5",label:"Spotify",def:3.54},{id:"fr6",label:"Sport",def:0}]},
+ {id:"fixe_mathieu",title:"Dépenses fixes — Mathieu",icon:"🔵",theme:"t-mat",kind:"dep",rows:[
+   {id:"fm1",label:"Téléphone",def:11.99},{id:"fm2",label:"Assurance voiture",def:90.61},{id:"fm3",label:"Assurance santé",def:0},
+   {id:"fm4",label:"Apple Music",def:5.99},{id:"fm5",label:"My Protein",def:23.99},{id:"fm6",label:"Sport",def:0}]},
+ {id:"var_commun",title:"Dépenses variables — Communes",icon:"⬛",theme:"t-com",kind:"dep",rows:[
+   {id:"vc1",label:"Courses"},{id:"vc2",label:"Restaurant"},{id:"vc3",label:"Activités"},{id:"vc4",label:"Vacances"}]},
+ {id:"var_romane",title:"Dépenses variables — Romane",icon:"🌸",theme:"t-rom",kind:"dep",allowAdd:true,
+   seed:[{l:"Essence"},{l:"Péage"},{l:"Vêtements"},{l:""},{l:""}]},
+ {id:"var_mathieu",title:"Dépenses variables — Mathieu",icon:"🔵",theme:"t-mat",kind:"dep",allowAdd:true,
+   seed:[{l:"Essence"},{l:"Péage"},{l:"Vêtements"},{l:""},{l:""}]},
+ {id:"ep_commune",title:"Épargne commune — Compte Bourso",icon:"⬛",theme:"t-com",kind:"ep",rows:[
+   {id:"ec_m",label:"Part Mathieu",def:600},{id:"ec_r",label:"Part Romane",def:600}]},
+ {id:"ep_romane",title:"Épargne — Romane",icon:"🌸",theme:"t-rom",kind:"ep",rows:[
+   {id:"er_auto",label:"Livret A (dont salaire pompier)",auto:"pompier"},
+   {id:"er_perso",label:"Livret A — versement perso"},
+   {id:"er_compte",label:"Compte épargne"}]},
+ {id:"ep_mathieu",title:"Épargne — Mathieu",icon:"🔵",theme:"t-mat",kind:"ep",rows:[
+   {id:"em1",label:"Livret A"},{id:"em2",label:"LDDS"},{id:"em3",label:"Bourse"}]}
+];
+
+let DB=load(), curY, curM;
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{};}catch(e){return{};}}
+function persist(){localStorage.setItem(STORE,JSON.stringify(DB));flash();}
+function ymKey(){return curY+"-"+String(curM).padStart(2,"0");}
+
+function initMonth(){
+  const k=ymKey();
+  if(DB[k])return;
+  const d={};
+  SECTIONS.forEach(s=>{
+    d[s.id]={};
+    if(s.groups){s.groups.forEach(g=>g.rows.forEach(r=>{d[s.id][r.id]={v:(r.def!=null?r.def:"")};}));}
+    if(s.rows){s.rows.forEach(r=>{ if(!r.auto) d[s.id][r.id]={v:(r.def!=null?r.def:"")};});}
+    if(s.seed){s.seed.forEach((r,i)=>{d[s.id]["x"+i]={l:r.l,v:""};});}
+  });
+  DB[k]=d;
+}
+function cell(secId,rowId){const k=ymKey();return (DB[k]&&DB[k][secId]&&DB[k][secId][rowId])||{};}
+function setCell(secId,rowId,field,val){const k=ymKey();if(!DB[k])DB[k]={};if(!DB[k][secId])DB[k][secId]={};if(!DB[k][secId][rowId])DB[k][secId][rowId]={};DB[k][secId][rowId][field]=val;}
+function n(x){const v=parseFloat(String(x==null?"":x).replace(',','.'));return isNaN(v)?0:v;}
+
+// ---- calculs ----
+function sumSection(secId){const k=ymKey();const sec=DB[k][secId]||{};let t=0;Object.keys(sec).forEach(id=>{ if(id==="er_auto")return; t+=n(sec[id].v);});return t;}
+function revByOwner(){const sec=SECTIONS[0];let o={m:0,r:0,c:0};sec.groups.forEach(g=>g.rows.forEach(r=>{o[r.owner]+=n(cell("revenus",r.id).v);}));return o;}
+function pompier(){return n(cell("revenus","rv_pompier").v);}
+function compute(){
+  const rev=revByOwner();
+  const fixe_c=sumSection("fixe_commun"), var_c=sumSection("var_commun");
+  const fixe_r=sumSection("fixe_romane"), var_r=sumSection("var_romane");
+  const fixe_m=sumSection("fixe_mathieu"), var_m=sumSection("var_mathieu");
+  const dep_c=fixe_c+var_c;
+  const dep_r=(fixe_r+var_r)+dep_c/2;
+  const dep_m=(fixe_m+var_m)+dep_c/2;
+  const ep_c=n(cell("ep_commune","ec_m").v)+n(cell("ep_commune","ec_r").v);
+  const ep_r=pompier()+n(cell("ep_romane","er_perso").v)+n(cell("ep_romane","er_compte").v);
+  const ep_m=sumSection("ep_mathieu");
+  const rev_total=rev.m+rev.r+rev.c;
+  const sol_r=(rev.r+rev.c/2)-dep_r;
+  const sol_m=(rev.m+rev.c/2)-dep_m;
+  const glob=ep_c-fixe_c-var_c;
+  return {rev,fixe_c,var_c,fixe_r,var_r,fixe_m,var_m,dep_c,dep_r,dep_m,ep_c,ep_r,ep_m,rev_total,sol_r,sol_m,glob};
+}
+function sectionTotal(s,C){
+  switch(s.id){
+    case"revenus":return C.rev_total;
+    case"fixe_commun":return C.fixe_c;case"var_commun":return C.var_c;
+    case"fixe_romane":return C.fixe_r;case"var_romane":return C.var_r;
+    case"fixe_mathieu":return C.fixe_m;case"var_mathieu":return C.var_m;
+    case"ep_commune":return C.ep_c;case"ep_romane":return C.ep_r;case"ep_mathieu":return C.ep_m;
+  }
+  return 0;
+}
+
+// ---- rendu ----
+function rowHTML(sec,id,label,opt){
+  opt=opt||{};
+  const c=cell(sec.id,id);
+  const val=(c.v!=null)?c.v:"";
+  const who=opt.owner?`<span class="who ${opt.owner}">${opt.owner.toUpperCase()}</span>`:"";
+  let lblPart;
+  if(opt.editable){
+    const lbl=(c.l!=null)?c.l:(label||"");
+    lblPart=`<input class="lblin" type="text" placeholder="Rubrique…" value="${esc(lbl)}" data-sec="${sec.id}" data-id="${id}" data-f="l">`;
+  } else { lblPart=`<span>${esc(label)}</span>`; }
+  if(opt.auto){
+    const av=pompier();
+    return `<div class="row"><div class="lbl">${who}${lblPart}</div>
+      <div class="amt"><input class="auto" type="text" value="${av?fmtNum(av):''}" readonly><span class="eu">€</span></div></div>`;
+  }
+  const del=opt.editable?`<button class="del" data-del="${sec.id}|${id}">×</button>`:"";
+  return `<div class="row"><div class="lbl">${who}${lblPart}</div>
+    <div class="amt"><input type="text" inputmode="decimal" value="${val}" placeholder="0" data-sec="${sec.id}" data-id="${id}" data-f="v"><span class="eu">€</span></div>${del}</div>`;
+}
+function sectionHTML(sec,C){
+  let body="";
+  if(sec.groups){
+    sec.groups.forEach(g=>{
+      body+=`<div class="subhdr">${g.sub}</div>`;
+      g.rows.forEach(r=>{body+=rowHTML(sec,r.id,r.label,{owner:r.owner});});
+    });
+  }
+  if(sec.rows){ sec.rows.forEach(r=>{body+=rowHTML(sec,r.id,r.label,{auto:r.auto});}); }
+  if(sec.seed){
+    const k=ymKey();const secd=DB[k][sec.id]||{};
+    Object.keys(secd).filter(x=>x.startsWith("x")).sort((a,b)=>(+a.slice(1))-(+b.slice(1)))
+      .forEach(id=>{body+=rowHTML(sec,id,secd[id].l||"",{editable:true});});
+  }
+  const add=sec.allowAdd?`<button class="addrow" data-add="${sec.id}">＋ Ajouter une ligne</button>`:"";
+  return `<section class="card ${sec.theme}">
+    <div class="card-h"><span class="ic">${sec.icon}</span><span>${sec.title}</span><span class="tot">${fmt(sectionTotal(sec,C))}</span></div>
+    <div class="rows">${body}</div>${add}</section>`;
+}
+function renderAll(){
+  initMonth();
+  document.getElementById("brandMonth").textContent=MONTHS[curM-1]+" "+curY;
+  document.getElementById("dashLabel").textContent="— "+MONTHS[curM-1]+" "+curY;
+  const C=compute();
+  document.getElementById("cards").innerHTML=SECTIONS.map(s=>sectionHTML(s,C)).join("");
+  bind();
+  updateDash(C);
+}
+function bind(){
+  document.querySelectorAll('input[data-f="v"]').forEach(inp=>{
+    inp.addEventListener("input",e=>{setCell(e.target.dataset.sec,e.target.dataset.id,"v",clean(e.target.value));live();});
+    inp.addEventListener("blur",persist);
+  });
+  document.querySelectorAll('input[data-f="l"]').forEach(inp=>{
+    inp.addEventListener("input",e=>setCell(e.target.dataset.sec,e.target.dataset.id,"l",e.target.value));
+    inp.addEventListener("blur",persist);
+  });
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addRow(b.dataset.add));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const[s,i]=b.dataset.del.split("|");delRow(s,i);});
+}
+function live(){
+  const C=compute();
+  // totaux cartes
+  document.querySelectorAll(".card").forEach((card,idx)=>{
+    const s=SECTIONS[idx];const tot=card.querySelector(".tot");if(tot)tot.textContent=fmt(sectionTotal(s,C));
+  });
+  // livret A auto
+  const a=document.querySelector('input.auto');if(a){const p=pompier();a.value=p?fmtNum(p):"";}
+  updateDash(C);
+}
+function addRow(secId){
+  const k=ymKey();if(!DB[k][secId])DB[k][secId]={};
+  let max=-1;Object.keys(DB[k][secId]).filter(x=>x.startsWith("x")).forEach(x=>max=Math.max(max,+x.slice(1)));
+  DB[k][secId]["x"+(max+1)]={l:"",v:""};persist();renderAll();
+}
+function delRow(secId,id){const k=ymKey();if(DB[k][secId])delete DB[k][secId][id];persist();renderAll();}
+
+function updateDash(C){
+  set("d_rev_c",C.rev_total);set("d_dep_c",C.dep_c);set("d_ep_c",C.ep_c);
+  set("d_rev_r",C.rev.r);set("d_dep_r",C.dep_r);set("d_ep_r",C.ep_r);sign("d_sol_r",C.sol_r);
+  set("d_rev_m",C.rev.m);set("d_dep_m",C.dep_m);set("d_ep_m",C.ep_m);sign("d_sol_m",C.sol_m);
+  sign("d_glob",C.glob);
+}
+function set(id,v){document.getElementById(id).textContent=fmt(v);}
+function sign(id,v){const el=document.getElementById(id);el.textContent=fmt(v);el.classList.remove("pos","neg");el.classList.add(v>=0?"pos":"neg");}
+
+// ---- utils ----
+function fmt(v){return (Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";}
+function fmtNum(v){return (Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function clean(s){return String(s).replace(/[^0-9.,-]/g,"");}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function flash(){const f=document.getElementById("flash");f.classList.add("show");clearTimeout(window.__ft);window.__ft=setTimeout(()=>f.classList.remove("show"),1000);}
+
+// ---- sélecteurs ----
+function buildSel(){
+  const ms=document.getElementById("month"),ys=document.getElementById("year");
+  ms.innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  let y="";for(let Y=YMIN;Y<=YMAX;Y++)y+=`<option value="${Y}">${Y}</option>`;ys.innerHTML=y;
+  const now=new Date();curY=Math.min(Math.max(now.getFullYear(),YMIN),YMAX);curM=now.getMonth()+1;
+  ms.value=curM;ys.value=curY;
+  ms.onchange=()=>{curM=+ms.value;renderAll();};
+  ys.onchange=()=>{curY=+ys.value;renderAll();};
+  document.getElementById("prev").onclick=()=>{curM--;if(curM<1){curM=12;curY=Math.max(YMIN,curY-1);}sync();renderAll();};
+  document.getElementById("next").onclick=()=>{curM++;if(curM>12){curM=1;curY=Math.min(YMAX,curY+1);}sync();renderAll();};
+}
+function sync(){document.getElementById("month").value=curM;document.getElementById("year").value=curY;}
+
+document.getElementById("resetMonth").onclick=()=>{
+  if(confirm("Réinitialiser "+MONTHS[curM-1]+" "+curY+" aux valeurs par défaut (les cases fixes reviennent, les saisies sont effacées) ?")){
+    delete DB[ymKey()];persist();renderAll();
+  }
+};
+document.getElementById("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="budget-mathieu-romane.json";a.click();URL.revokeObjectURL(u);
+};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const o=JSON.parse(rd.result);if(confirm("Remplacer les données actuelles par la sauvegarde ?")){DB=o;persist();renderAll();}}catch(err){alert("Fichier invalide.");}};
+  rd.readAsText(f);
+};
+
+buildSel();renderAll();
+</script>
+</body>
+</html>
